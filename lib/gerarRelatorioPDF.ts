@@ -122,23 +122,23 @@ export async function gerarRelatorioPDF(
   // Cards de resumo
   const cards = [
     {
-      label: "Contrato",
+      label: "Valor de venda",
       value: formatMoney(obra.contrato),
       color: [24, 95, 165],
     },
     {
-      label: "Total gasto",
+      label: "Custo real",
       value: formatMoney(gastoTotal),
       color: [226, 75, 74],
     },
     {
-      label: "Margem",
+      label: "Lucro sobre a venda",
       value: margem === null ? "—" : `${margem}%`,
       color:
         margem !== null && Number(margem) >= 30 ? [29, 158, 117] : [186, 117, 23],
     },
     {
-      label: "Resultado est.",
+      label: "Lucro até agora",
       value: formatMoney(resultado),
       color: resultado >= 0 ? [29, 158, 117] : [226, 75, 74],
     },
@@ -163,7 +163,7 @@ export async function gerarRelatorioPDF(
   // Detalhamento dos gastos
   autoTable(doc, {
     startY: y,
-    head: [["Categoria", "Orçado", "Realizado", "Saldo"]],
+    head: [["Categoria", "Custo previsto", "Custo real", "Saldo"]],
     body: [
       [
         "Materiais",
@@ -172,13 +172,13 @@ export async function gerarRelatorioPDF(
         formatMoney(obra.orcamentoMat - obra.gastoMat),
       ],
       [
-        "Mão de Obra",
+        "Diaristas e mão de obra",
         formatMoney(obra.orcamentoMO),
         formatMoney(obra.gastoMO),
         formatMoney(obra.orcamentoMO - obra.gastoMO),
       ],
       [
-        "Esporádicos",
+        "Despesas diversas",
         "—",
         formatMoney(obra.gastoEsporadico),
         "—",
@@ -221,7 +221,7 @@ export async function gerarRelatorioPDF(
 
     autoTable(doc, {
       startY: y,
-      head: [["Material", "Orçado", "Utilizado", "Saldo", "Status"]],
+      head: [["Material", "Custo previsto", "Custo real", "Saldo", "Status"]],
       body: materiais.map((m) => {
         const saldo = m.orcado - m.utilizado;
         const status =
@@ -270,7 +270,7 @@ export async function gerarRelatorioPDF(
     doc.setTextColor(24, 95, 165);
     doc.setFontSize(11);
     doc.setFont("helvetica", "bold");
-    doc.text("Mão de Obra — Diaristas", 14, y);
+    doc.text("Diaristas e mão de obra", 14, y);
     y += 4;
 
     const totalPago = pagamentos
@@ -333,7 +333,7 @@ export async function gerarRelatorioPDF(
     doc.setTextColor(24, 95, 165);
     doc.setFontSize(11);
     doc.setFont("helvetica", "bold");
-    doc.text("Gastos Esporádicos", 14, y);
+    doc.text("Despesas diversas", 14, y);
     y += 4;
 
     autoTable(doc, {
@@ -390,9 +390,9 @@ export async function gerarRelatorioPDF(
           l.tipo,
           `${l.tipo === "entrada" ? "+" : "-"}${formatMoney(l.valor)}`,
         ]),
-        ["", "", "", "Entradas:", formatMoney(entradas)],
-        ["", "", "", "Saídas:", formatMoney(saidas)],
-        ["", "", "", "Saldo:", formatMoney(entradas - saidas)],
+        ["", "", "", "Recebido do cliente:", formatMoney(entradas)],
+        ["", "", "", "Pagamentos:", formatMoney(saidas)],
+        ["", "", "", "Caixa:", formatMoney(entradas - saidas)],
       ],
       styles: { fontSize: 9, cellPadding: 3 },
       headStyles: {

@@ -144,8 +144,8 @@ export default function ObraDREPage({
           }}
         >
           <ShieldAlert size={20} />
-          Atenção: Os custos realizados ({formatMoney(dre.realizado.total)})
-          ultrapassaram o orçamento total previsto (
+          Atenção: Os custos reais ({formatMoney(dre.realizado.total)})
+          ultrapassaram o custo previsto (
           {formatMoney(dre.orcamento.total)}).
         </div>
       )}
@@ -167,7 +167,7 @@ export default function ObraDREPage({
               textTransform: "uppercase",
             }}
           >
-            Valor do Contrato
+            Valor de venda
           </span>
           <div
             style={{
@@ -189,7 +189,7 @@ export default function ObraDREPage({
               textTransform: "uppercase",
             }}
           >
-            Custo Total Realizado
+            Custo real total
           </span>
           <div
             style={{
@@ -242,7 +242,7 @@ export default function ObraDREPage({
               textTransform: "uppercase",
             }}
           >
-            Margem Real
+            Lucro até agora
           </span>
           <div
             style={{
@@ -274,15 +274,14 @@ export default function ObraDREPage({
             gap: "8px",
           }}
         >
-          <PieChart size={18} /> Demonstração de Resultados (Orçado vs.
-          Realizado)
+          <PieChart size={18} /> Custo previsto x custo real
         </h3>
         <table style={S.table}>
           <thead>
             <tr>
               <th style={S.th}>Categoria</th>
-              <th style={S.th}>Orçado</th>
-              <th style={S.th}>Realizado</th>
+              <th style={S.th}>Custo previsto</th>
+              <th style={S.th}>Custo real</th>
               <th style={S.th}>Desvio / Saldo</th>
             </tr>
           </thead>
@@ -308,7 +307,7 @@ export default function ObraDREPage({
             </tr>
             <tr>
               <td style={{ ...S.td, fontWeight: 600 }}>
-                Mão de Obra (Equipe + Diaristas)
+                Diaristas e mão de obra (equipe)
               </td>
               <td style={S.td}>{formatMoney(dre.orcamento.maoDeObra)}</td>
               <td style={{ ...S.td, color: "var(--red)" }}>
@@ -329,7 +328,7 @@ export default function ObraDREPage({
             </tr>
             <tr>
               <td style={{ ...S.td, fontWeight: 600 }}>
-                Gastos Esporádicos / Operacionais
+                Despesas diversas
               </td>
               <td style={S.td}>R$ 0,00</td>
               <td style={{ ...S.td, color: "var(--red)" }}>

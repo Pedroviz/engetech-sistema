@@ -692,7 +692,7 @@ export default function ObrasPage() {
                 />
               </div>
               <div>
-                <label style={S.label}>Valor do Contrato (R$)</label>
+                <label style={S.label}>Valor de venda (R$)</label>
                 <input
                   name="contrato"
                   type="number"
@@ -704,7 +704,7 @@ export default function ObrasPage() {
                 />
               </div>
               <div>
-                <label style={S.label}>Orçamento Materiais (R$)</label>
+                <label style={S.label}>Custo previsto de materiais (R$)</label>
                 <input
                   name="orcamentoMat"
                   type="number"
@@ -716,7 +716,7 @@ export default function ObrasPage() {
                 />
               </div>
               <div>
-                <label style={S.label}>Orçamento Mão de Obra (R$)</label>
+                <label style={S.label}>Custo previsto de mão de obra (R$)</label>
                 <input
                   name="orcamentoMO"
                   type="number"
@@ -767,9 +767,9 @@ export default function ObrasPage() {
                   "CC",
                   "Cliente",
                   "Tipo",
-                  "Contrato",
-                  "Gasto",
-                  "Margem",
+                  "Valor de venda",
+                  "Custo real",
+                  "Lucro sobre venda",
                   "Status",
                   "Entrega",
                   "Ações",

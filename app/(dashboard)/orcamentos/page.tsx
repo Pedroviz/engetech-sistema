@@ -606,7 +606,7 @@ export default function OrcamentosPage() {
                   />
                 </div>
                 <div>
-                  <label style={lbl}>Orçamento Materiais (R$)</label>
+                  <label style={lbl}>Custo previsto de materiais (R$)</label>
                   <input
                     type="number"
                     value={formConversao.orcamentoMat}
@@ -622,7 +622,7 @@ export default function OrcamentosPage() {
                   />
                 </div>
                 <div>
-                  <label style={lbl}>Orçamento Mão de Obra (R$)</label>
+                  <label style={lbl}>Custo previsto de mão de obra (R$)</label>
                   <input
                     type="number"
                     value={formConversao.orcamentoMO}
