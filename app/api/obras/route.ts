@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withAuth } from "@/lib/authMiddleware";
 import { obraSchema } from "@/lib/schemas";
+import { clienteDoTenant } from "@/lib/tenant";
 
 export async function GET(request: NextRequest) {
   return withAuth(request, async (_, tenantId) => {
@@ -69,6 +70,10 @@ export async function POST(request: NextRequest) {
           { error: "Dados inválidos", detalhes: result.error.issues },
           { status: 400 },
         );
+      }
+
+      if (!(await clienteDoTenant(result.data.clienteId, tenantId))) {
+        return NextResponse.json({ error: "Cliente inválido" }, { status: 400 });
       }
 
       const obra = await prisma.obra.create({

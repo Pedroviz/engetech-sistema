@@ -25,13 +25,8 @@ export async function POST(
       );
     }
 
-    const tenantId = (user as typeof user & { tenantId?: string }).tenantId;
-    if (!tenantId) {
-      return NextResponse.json(
-        { error: "Token sem identificação de empresa." },
-        { status: 401 },
-      );
-    }
+    // Mesmo critério do withAuth: o userId do token é o tenantId
+    const tenantId = user.userId;
 
     // 2. Resolução assíncrona dos parâmetros (Next.js 15+)
     const { id } = await context.params;

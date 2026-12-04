@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withAuth } from "@/lib/authMiddleware";
+import { clienteDoTenant } from "@/lib/tenant";
 import { orcamentoSchema } from "@/lib/schemas";
 
 export async function GET(request: NextRequest) {
@@ -31,6 +32,9 @@ export async function POST(request: NextRequest) {
           { error: "Dados inválidos", detalhes: result.error.issues },
           { status: 400 },
         );
+      }
+      if (!(await clienteDoTenant(result.data.clienteId, tenantId))) {
+        return NextResponse.json({ error: "Cliente inválido" }, { status: 400 });
       }
       const orcamento = await prisma.orcamento.create({
         data: { ...result.data, tenantId },
