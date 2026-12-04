@@ -164,7 +164,7 @@
   --bg-muted: hsl(222, 15%, 17%);
   --bg-sidebar: hsl(222, 20%, 11%);
 
-  --border: hsl(217, 4%, 59%);
+  --border: hsl(222, 15%, 22%);
   --border-strong: hsl(222, 15%, 28%);
   --border-input: hsl(222, 15%, 25%);
 
@@ -192,6 +192,39 @@
   --shadow-md: 0 4px 12px hsl(0, 0%, 0%, 0.35);
   --shadow-lg: 0 8px 24px hsl(0, 0%, 0%, 0.4);
   --shadow-sidebar: 1px 0 0 var(--border);
+}
+
+/* ═══════════════════════════════════════
+   ALIASES — tokens usados nos componentes que
+   não existiam. Apontam para os tokens reais,
+   então seguem o tema claro e o escuro.
+═══════════════════════════════════════ */
+:root {
+  --blue: var(--primary);
+  --bg-primary: var(--bg-app);
+  --bg-secondary: var(--bg-muted);
+  --bg-tertiary: var(--bg-muted);
+  --card-bg: var(--bg-card);
+  --page-bg: var(--bg-app);
+  --sidebar-bg: var(--bg-sidebar);
+  --sidebar-text: var(--text-secondary);
+  --topbar-bg: var(--bg-card);
+  --topbar-border: var(--border);
+  --amber: var(--warning);
+  --muted: var(--text-muted);
+  --fg-1: var(--text-primary);
+  --track: var(--bg-muted);
+  --tint: var(--primary-light);
+  --glow: var(--primary-light);
+  --orb: var(--primary-light);
+  --glass-fill: var(--bg-card);
+  --glass-line: var(--border);
+  --glass-shadow: var(--shadow-md);
+  --chip-up: var(--success-text);
+  --chip-up-bg: var(--success-light);
+  --chip-down: var(--danger-text);
+  --chip-down-bg: var(--danger-light);
+  --ease: ease;
 }
 
 /* ═══════════════════════════════════════

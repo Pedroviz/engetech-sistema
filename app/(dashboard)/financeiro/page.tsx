@@ -26,6 +26,15 @@ const CATEGORIAS = [
   "outro",
 ];
 
+const FORM_VAZIO = {
+  descricao: "",
+  obraId: "",
+  tipo: "entrada",
+  categoria: "recebimento",
+  valor: "",
+  data: "",
+};
+
 function formatMoney(v: number) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
@@ -37,14 +46,8 @@ export default function FinanceiroPage() {
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    descricao: "",
-    obraId: "",
-    tipo: "entrada",
-    categoria: "recebimento",
-    valor: "",
-    data: "",
-  });
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [form, setForm] = useState(FORM_VAZIO);
 
   const loadData = useCallback(async () => {
     const [l, o] = await Promise.all([
@@ -66,22 +69,35 @@ export default function FinanceiroPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    await fetch("/api/lancamentos", {
-      method: "POST",
+    const url = editandoId ? `/api/lancamentos/${editandoId}` : "/api/lancamentos";
+    await fetch(url, {
+      method: editandoId ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...form, valor: Number(form.valor) }),
     });
-    setForm({
-      descricao: "",
-      obraId: "",
-      tipo: "entrada",
-      categoria: "recebimento",
-      valor: "",
-      data: "",
-    });
-    setShowForm(false);
+    fecharForm();
     setSaving(false);
     loadData();
+  }
+
+  function fecharForm() {
+    setShowForm(false);
+    setEditandoId(null);
+    setForm(FORM_VAZIO);
+  }
+
+  function editar(l: Lancamento) {
+    setEditandoId(l.id);
+    setForm({
+      descricao: l.descricao,
+      obraId: l.obra.id,
+      tipo: l.tipo,
+      categoria: l.categoria,
+      valor: String(l.valor),
+      data: l.data.slice(0, 10),
+    });
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function excluir(id: string) {
@@ -205,7 +221,7 @@ export default function FinanceiroPage() {
         }}
       >
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => (showForm ? fecharForm() : setShowForm(true))}
           style={{
             ...S.btnPrimary,
             background: showForm ? "var(--text-muted)" : "var(--blue)",
@@ -225,7 +241,7 @@ export default function FinanceiroPage() {
               color: "var(--text-primary)",
             }}
           >
-            Novo Lançamento
+            {editandoId ? "Editar Lançamento" : "Novo Lançamento"}
           </h3>
           <form onSubmit={handleSubmit}>
             <div
@@ -328,7 +344,11 @@ export default function FinanceiroPage() {
                 opacity: saving ? 0.6 : 1,
               }}
             >
-              {saving ? "Salvando..." : "Salvar Lançamento"}
+              {saving
+                ? "Salvando..."
+                : editandoId
+                  ? "Salvar alterações"
+                  : "Salvar Lançamento"}
             </button>
           </form>
         </div>
@@ -397,6 +417,23 @@ export default function FinanceiroPage() {
                     {formatMoney(l.valor)}
                   </td>
                   <td style={S.td}>
+                    <button
+                      onClick={() => editar(l)}
+                      title="Editar"
+                      style={{
+                        background: "var(--bg-muted)",
+                        color: "var(--text-primary)",
+                        border: "none",
+                        borderRadius: "6px",
+                        padding: "4px 8px",
+                        fontSize: "11px",
+                        cursor: "pointer",
+                        fontFamily: "inherit",
+                        marginRight: "6px",
+                      }}
+                    >
+                      ✏️
+                    </button>
                     <button
                       onClick={() => setConfirmDelete(l.id)}
                       style={{
