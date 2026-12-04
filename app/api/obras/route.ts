@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { withAuth } from "@/lib/authMiddleware";
 import { obraSchema } from "@/lib/schemas";
 import { clienteDoTenant } from "@/lib/tenant";
+import { calcularRealizado } from "@/lib/financeiro/realizado";
 
 export async function GET(request: NextRequest) {
   return withAuth(request, async (_, tenantId) => {
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
           cliente: true,
           // Incluir totais reais para calcular gastos dinamicamente
           materiais: { select: { utilizado: true } },
-          pagamentos: { select: { total: true } },
+          pagamentos: { select: { total: true, status: true } },
           gastos: { select: { valor: true } },
           lancamentos: { select: { tipo: true, categoria: true, valor: true } },
         },
@@ -22,9 +23,15 @@ export async function GET(request: NextRequest) {
 
       // Calcular gastos reais somando os registros filhos
       const obrasComGastos = obras.map((obra) => {
-        const gastoMat = obra.materiais.reduce((a, m) => a + m.utilizado, 0);
-        const gastoMO = obra.pagamentos.reduce((a, p) => a + p.total, 0);
-        const gastoEsporadico = obra.gastos.reduce((a, g) => a + g.valor, 0);
+        const real = calcularRealizado({
+          materiais: obra.materiais,
+          pagamentos: obra.pagamentos,
+          gastos: obra.gastos,
+          lancamentos: obra.lancamentos,
+        });
+        const gastoMat = real.material;
+        const gastoMO = real.maoDeObra;
+        const gastoEsporadico = real.esporadicos;
 
         // Lançamentos de saída também entram no total gasto
         const totalSaidas = obra.lancamentos

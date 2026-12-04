@@ -2,6 +2,7 @@
 // Todas as consultas recebem tenantId. Etapa, Material, Pagamento e GastoEsporadico não têm
 // tenantId próprio, então são filtradas pelos ids das obras do tenant.
 import { prisma } from "@/lib/prisma";
+import { calcularRealizado, type Realizado } from "@/lib/financeiro/realizado";
 import {
   ORCAMENTO_STATUS,
   STATUS_ATIVAS,
@@ -104,25 +105,23 @@ export async function getDashboardData(tenantId: string): Promise<DashboardData>
     pendentes,
     orcGrupos,
     orcRecentes,
+    lancSaidas,
   ] = await Promise.all([
     prisma.lancamento.findMany({
       where: { tenantId, data: { gte: inicioSerie } },
       select: { tipo: true, valor: true, data: true },
     }),
-    prisma.material.groupBy({
-      by: ["obraId"],
+    prisma.material.findMany({
       where: { obraId: { in: ids } },
-      _sum: { utilizado: true },
+      select: { obraId: true, utilizado: true },
     }),
-    prisma.pagamento.groupBy({
-      by: ["obraId"],
+    prisma.pagamento.findMany({
       where: { obraId: { in: ids } },
-      _sum: { total: true },
+      select: { obraId: true, total: true, status: true },
     }),
-    prisma.gastoEsporadico.groupBy({
-      by: ["obraId"],
+    prisma.gastoEsporadico.findMany({
       where: { obraId: { in: ids } },
-      _sum: { valor: true },
+      select: { obraId: true, valor: true },
     }),
     prisma.etapa.groupBy({
       by: ["obraId"],
@@ -151,11 +150,25 @@ export async function getDashboardData(tenantId: string): Promise<DashboardData>
       orderBy: { createdAt: "desc" },
       take: 6,
     }),
+    // Saídas do financeiro de todas as obras (sem janela de 12 meses): entram no realizado
+    prisma.lancamento.findMany({
+      where: { obraId: { in: ids }, tipo: { in: ["saida", "despesa"] } },
+      select: { obraId: true, tipo: true, categoria: true, valor: true },
+    }),
   ]);
 
-  const mapMat = new Map(materiais.map((r) => [r.obraId, r._sum.utilizado ?? 0]));
-  const mapMO = new Map(pagamentos.map((r) => [r.obraId, r._sum.total ?? 0]));
-  const mapEsp = new Map(esporadicos.map((r) => [r.obraId, r._sum.valor ?? 0]));
+  // Realizado de cada obra: mesma regra da lista de obras, do DRE e do PDF
+  const realPorObra = new Map<string, Realizado>(
+    obras.map((o): [string, Realizado] => [
+      o.id,
+      calcularRealizado({
+        materiais: materiais.filter((m) => m.obraId === o.id),
+        pagamentos: pagamentos.filter((p) => p.obraId === o.id),
+        gastos: esporadicos.filter((g) => g.obraId === o.id),
+        lancamentos: lancSaidas.filter((l) => l.obraId === o.id),
+      }),
+    ]),
+  );
   const mapProg = new Map(etapas.map((r) => [r.obraId, Math.round(r._avg.percentual ?? 0)]));
 
   const obrasResumo: ObraResumo[] = obras.map((o) => ({
@@ -167,7 +180,7 @@ export async function getDashboardData(tenantId: string): Promise<DashboardData>
     progresso: mapProg.get(o.id) ?? 0,
     contrato: o.contrato,
     orcado: o.orcamentoMat + o.orcamentoMO,
-    gasto: (mapMat.get(o.id) ?? 0) + (mapMO.get(o.id) ?? 0) + (mapEsp.get(o.id) ?? 0),
+    gasto: realPorObra.get(o.id)?.total ?? 0,
     previsaoFim: o.previsaoFim.toISOString(),
   }));
 
@@ -207,15 +220,17 @@ export async function getDashboardData(tenantId: string): Promise<DashboardData>
   const aprovados = pipeline.find((p) => p.status === "aprovado")?.quantidade ?? 0;
 
   const contratoTotal = obrasResumo.reduce((a, o) => a + o.contrato, 0);
-  const comContrato = obrasResumo.filter((o) => o.contrato > 0);
+  // Margem só entra na média de obras que já têm custo lançado
+  const comContrato = obrasResumo.filter((o) => o.contrato > 0 && o.gasto > 0);
   const margemMedia = comContrato.length
     ? comContrato.reduce((a, o) => a + ((o.contrato - o.gasto) / o.contrato) * 100, 0) / comContrato.length
     : 0;
 
+  const todosReais = [...realPorObra.values()];
   const gastosPorTipo = {
-    materiais: [...mapMat.values()].reduce((a, v) => a + v, 0),
-    maoDeObra: [...mapMO.values()].reduce((a, v) => a + v, 0),
-    esporadicos: [...mapEsp.values()].reduce((a, v) => a + v, 0),
+    materiais: todosReais.reduce((a, r) => a + r.material, 0),
+    maoDeObra: todosReais.reduce((a, r) => a + r.maoDeObra, 0),
+    esporadicos: todosReais.reduce((a, r) => a + r.esporadicos, 0),
   };
 
   return {

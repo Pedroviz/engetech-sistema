@@ -106,10 +106,11 @@ export async function gerarRelatorioPDF(
 
   // ── RESUMO FINANCEIRO ───────────────────────────────────
   const gastoTotal = obra.gastoMat + obra.gastoMO + obra.gastoEsporadico;
+  // Sem custo lançado a margem não existe: mostra "—", não 100%
   const margem =
-    obra.contrato > 0
+    obra.contrato > 0 && gastoTotal > 0
       ? (((obra.contrato - gastoTotal) / obra.contrato) * 100).toFixed(1)
-      : "0";
+      : null;
   const resultado = obra.contrato - gastoTotal;
 
   doc.setTextColor(24, 95, 165);
@@ -132,8 +133,9 @@ export async function gerarRelatorioPDF(
     },
     {
       label: "Margem",
-      value: `${margem}%`,
-      color: Number(margem) >= 30 ? [29, 158, 117] : [186, 117, 23],
+      value: margem === null ? "—" : `${margem}%`,
+      color:
+        margem !== null && Number(margem) >= 30 ? [29, 158, 117] : [186, 117, 23],
     },
     {
       label: "Resultado est.",
@@ -179,7 +181,7 @@ export async function gerarRelatorioPDF(
         "Esporádicos",
         "—",
         formatMoney(obra.gastoEsporadico),
-        `—${formatMoney(obra.gastoEsporadico)}`,
+        "—",
       ],
       [
         "TOTAL",

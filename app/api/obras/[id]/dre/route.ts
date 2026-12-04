@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withAuth } from "@/lib/authMiddleware";
 import { naoEncontrado } from "@/lib/tenant";
+import { calcularRealizado } from "@/lib/financeiro/realizado";
 
 export async function GET(
   request: NextRequest,
@@ -25,47 +26,19 @@ export async function GET(
 
       if (!obra) return naoEncontrado("Obra não encontrada.");
 
-      // 1. Custos de Materiais (somatório do valor utilizado)
-      const totalMateriaisReal = obra.materiais.reduce(
-        (acc, m) => acc + (m.utilizado || 0),
-        0,
-      );
-
-      // 2. Gastos Esporádicos (alimentação, insumos de campo, imprevistos)
-      const totalGastosEsporadicos = obra.gastos.reduce(
-        (acc, g) => acc + (g.valor || 0),
-        0,
-      );
-
-      // 3. Pagamentos a Diaristas (apenas os efetivamente quitados/pagos)
-      const totalDiaristas = obra.pagamentos.reduce(
-        (acc, p) => acc + (p.status === "pago" ? p.total : 0),
-        0,
-      );
-
-      // 4. Lançamentos Financeiros (despesas e saídas gerais vinculadas na aba Financeiro)
-      const totalLancamentosSaida = obra.lancamentos.reduce(
-        (acc, l) => acc + (l.tipo === "saida" || l.tipo === "despesa" ? l.valor : 0),
-        0,
-      );
-
-      // Consolidando Mão de Obra e Materiais globais
-      const totalMOReal = obra.gastoMO + totalDiaristas;
-      const totalMateriaisGeral = obra.gastoMat + totalMateriaisReal;
-
-      // Custo Total Real somando todas as frentes possíveis
-      const custoTotalReal =
-        totalMateriaisGeral +
-        totalMOReal +
-        totalGastosEsporadicos +
-        totalLancamentosSaida;
-
+      // Realizado: mesma regra usada na lista de obras e no dashboard
+      const real = calcularRealizado({
+        materiais: obra.materiais,
+        pagamentos: obra.pagamentos,
+        gastos: obra.gastos,
+        lancamentos: obra.lancamentos,
+      });
       const receitaContrato = obra.contrato || 0;
-      const resultadoBruto = receitaContrato - custoTotalReal;
+      const resultadoBruto = receitaContrato - real.total;
       const margemReal =
-        receitaContrato > 0
+        receitaContrato > 0 && real.total > 0
           ? Number(((resultadoBruto / receitaContrato) * 100).toFixed(1))
-          : 0;
+          : null;
 
       const orcamentoTotalPrevisto = obra.orcamentoMat + obra.orcamentoMO;
 
@@ -84,11 +57,10 @@ export async function GET(
             total: orcamentoTotalPrevisto,
           },
           realizado: {
-            material: totalMateriaisGeral,
-            maoDeObra: totalMOReal,
-            esporadicos: totalGastosEsporadicos,
-            financeiroGeral: totalLancamentosSaida,
-            total: custoTotalReal,
+            material: real.material,
+            maoDeObra: real.maoDeObra,
+            esporadicos: real.esporadicos,
+            total: real.total,
           },
           resultado: {
             lucroBruto: resultadoBruto,
