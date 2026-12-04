@@ -462,11 +462,11 @@ export default function ObrasPage() {
     }
   }
 
-  function margem(obra: Obra) {
+  // Sem custo lançado a margem não existe: devolve null, não 100%
+  function margem(obra: Obra): number | null {
     const gasto = obra.gastoMat + obra.gastoMO + obra.gastoEsporadico;
-    return obra.contrato > 0
-      ? Number((((obra.contrato - gasto) / obra.contrato) * 100).toFixed(0))
-      : 0;
+    if (obra.contrato <= 0 || gasto <= 0) return null;
+    return Number((((obra.contrato - gasto) / obra.contrato) * 100).toFixed(0));
   }
 
   if (loading)
@@ -784,7 +784,9 @@ export default function ObrasPage() {
               {obras.map((obra) => {
                 const mg = margem(obra);
                 const mgColor =
-                  mg >= 35
+                  mg === null
+                    ? "var(--text-muted)"
+                    : mg >= 35
                     ? "var(--green)"
                     : mg >= 20
                       ? "var(--amber)"
@@ -813,7 +815,7 @@ export default function ObrasPage() {
                       {formatMoney(gasto)}
                     </td>
                     <td style={{ ...S.td, fontWeight: 700, color: mgColor }}>
-                      {mg}%
+                      {mg === null ? "—" : `${mg}%`}
                     </td>
                     <td style={S.td}>
                       <Badge label={obra.status} {...statusStyle} />

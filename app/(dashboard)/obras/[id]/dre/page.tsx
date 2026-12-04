@@ -26,7 +26,7 @@ interface DREData {
       esporadicos: number;
       total: number;
     };
-    resultado: { lucroBruto: number; margemPercentual: number };
+    resultado: { lucroBruto: number; margemPercentual: number | null };
     detalhes: {
       materiais: Array<{
         id: string;
@@ -249,13 +249,17 @@ export default function ObraDREPage({
               fontSize: "22px",
               fontWeight: 700,
               color:
-                dre.resultado.margemPercentual >= 25
-                  ? "var(--green)"
-                  : "var(--amber)",
+                dre.resultado.margemPercentual === null
+                  ? "var(--text-muted)"
+                  : dre.resultado.margemPercentual >= 25
+                    ? "var(--green)"
+                    : "var(--amber)",
               marginTop: "6px",
             }}
           >
-            {dre.resultado.margemPercentual}%
+            {dre.resultado.margemPercentual === null
+              ? "—"
+              : `${dre.resultado.margemPercentual}%`}
           </div>
         </div>
       </div>
