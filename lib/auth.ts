@@ -1,7 +1,12 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET || "engetech-secret-2025";
+// Sem fallback: um segredo padrão no código permite forjar tokens de qualquer usuário.
+function segredo(): string {
+  const s = process.env.JWT_SECRET;
+  if (!s) throw new Error("JWT_SECRET não configurado");
+  return s;
+}
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12);
@@ -14,19 +19,18 @@ export async function verifyPassword(
   return bcrypt.compare(password, hashedPassword);
 }
 
-// ← role adicionado aqui
 export function generateToken(
   userId: string,
   email: string,
   role: string,
 ): string {
-  return jwt.sign({ userId, email, role }, JWT_SECRET, { expiresIn: "7d" });
+  return jwt.sign({ userId, email, role }, segredo(), { expiresIn: "7d" });
 }
 
-// ← role incluído no retorno
 export function verifyToken(token: string) {
+  const chave = segredo();
   try {
-    return jwt.verify(token, JWT_SECRET) as {
+    return jwt.verify(token, chave) as {
       userId: string;
       email: string;
       role: string;

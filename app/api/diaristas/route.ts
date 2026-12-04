@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withAuth } from "@/lib/authMiddleware";
+import { obraDoTenant } from "@/lib/tenant";
 
 export async function GET(request: NextRequest) {
   return withAuth(request, async (_, tenantId) => {
@@ -21,6 +22,9 @@ export async function POST(request: NextRequest) {
   return withAuth(request, async (req, tenantId) => {
     try {
       const body = await req.json();
+      if (!(await obraDoTenant(body.obraId, tenantId))) {
+        return NextResponse.json({ error: "Obra inválida" }, { status: 400 });
+      }
       const diarista = await prisma.diarista.create({
         data: {
           tenantId,
