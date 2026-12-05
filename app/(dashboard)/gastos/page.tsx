@@ -97,7 +97,7 @@ export default function GastosPage() {
                 color: "var(--text-primary)",
               }}
             >
-              🗑️ Excluir gasto?
+              🗑️ Excluir despesa?
             </h3>
             <p
               style={{
@@ -145,7 +145,7 @@ export default function GastosPage() {
         }}
       >
         <div style={{ ...S.alertWarning, margin: 0 }}>
-          ⚠ {gastos.length} gasto(s) esporádico(s) — total:{" "}
+          ⚠ {gastos.length} despesa(s) diversa(s) — total:{" "}
           <strong>{formatMoney(total)}</strong>
         </div>
         <button
@@ -155,7 +155,7 @@ export default function GastosPage() {
             background: showForm ? "var(--text-muted)" : "var(--blue)",
           }}
         >
-          {showForm ? "Cancelar" : "+ Registrar Gasto"}
+          {showForm ? "Cancelar" : "+ Registrar despesa"}
         </button>
       </div>
 
@@ -169,7 +169,7 @@ export default function GastosPage() {
               color: "var(--text-primary)",
             }}
           >
-            Registrar Gasto Esporádico
+            Registrar despesa diversa
           </h3>
           <form onSubmit={handleSubmit}>
             <div
@@ -255,17 +255,17 @@ export default function GastosPage() {
                 opacity: saving ? 0.6 : 1,
               }}
             >
-              {saving ? "Salvando..." : "Salvar Gasto"}
+              {saving ? "Salvando..." : "Salvar despesa"}
             </button>
           </form>
         </div>
       )}
 
       <div style={S.card}>
-        <h3 style={S.cardTitle}>Gastos Registrados</h3>
+        <h3 style={S.cardTitle}>Despesas registradas</h3>
         {gastos.length === 0 ? (
           <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>
-            Nenhum gasto esporádico registrado.
+            Nenhuma despesa diversa registrada.
           </p>
         ) : (
           <table style={S.table}>

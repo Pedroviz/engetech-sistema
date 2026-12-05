@@ -15,7 +15,7 @@ const pages: Record<string, { title: string; icon: React.ElementType; sub?: stri
   "/financeiro":   { title: "Financeiro",         icon: Wallet,          sub: "Lançamentos" },
   "/materiais":    { title: "Materiais",          icon: Package,         sub: "Controle de insumos" },
   "/diaristas":    { title: "Diaristas",          icon: HardHat,         sub: "Mão de obra" },
-  "/gastos":       { title: "Gastos Esporádicos", icon: Zap,             sub: "Imprevistos" },
+  "/gastos":       { title: "Despesas diversas", icon: Zap,             sub: "Imprevistos" },
   "/rdo":          { title: "Diário de Obra",     icon: BookOpen,        sub: "Registro diário" },
 };
 

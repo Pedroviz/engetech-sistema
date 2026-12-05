@@ -35,6 +35,15 @@ const FORM_VAZIO = {
   data: "",
 };
 
+// Rótulos para o usuário; os valores gravados no banco não mudam
+const CATEGORIA_LABEL: Record<string, string> = {
+  recebimento: "Recebido do cliente",
+  material: "Materiais",
+  mao_obra: "Diaristas e mão de obra",
+  esporadico: "Despesas diversas",
+  outro: "Despesas diversas",
+};
+
 function formatMoney(v: number) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
@@ -179,17 +188,17 @@ export default function FinanceiroPage() {
       >
         {[
           {
-            label: "Total entradas",
+            label: "Recebido do cliente",
             value: formatMoney(entradas),
             color: "var(--green)",
           },
           {
-            label: "Total saídas",
+            label: "Pagamentos",
             value: formatMoney(saidas),
             color: "var(--red)",
           },
           {
-            label: "Saldo",
+            label: "Caixa",
             value: formatMoney(saldo),
             color: saldo >= 0 ? "var(--blue)" : "var(--red)",
           },
@@ -290,8 +299,8 @@ export default function FinanceiroPage() {
                   }
                   style={S.input}
                 >
-                  <option value="entrada">Entrada</option>
-                  <option value="saida">Saída</option>
+                  <option value="entrada">Recebido do cliente</option>
+                  <option value="saida">Pagamento</option>
                 </select>
               </div>
               <div>
@@ -305,7 +314,7 @@ export default function FinanceiroPage() {
                 >
                   {CATEGORIAS.map((c) => (
                     <option key={c} value={c}>
-                      {c.replace("_", " ")}
+                      {CATEGORIA_LABEL[c] ?? c}
                     </option>
                   ))}
                 </select>
@@ -388,7 +397,7 @@ export default function FinanceiroPage() {
                   <td style={{ ...S.td, fontWeight: 600 }}>{l.descricao}</td>
                   <td style={S.td}>{l.obra?.centroCusto}</td>
                   <td style={{ ...S.td, color: "var(--text-secondary)" }}>
-                    {l.categoria.replace("_", " ")}
+                    {CATEGORIA_LABEL[l.categoria] ?? l.categoria}
                   </td>
                   <td style={S.td}>
                     <span
@@ -402,7 +411,7 @@ export default function FinanceiroPage() {
                         fontWeight: 600,
                       }}
                     >
-                      {l.tipo}
+                      {l.tipo === "entrada" ? "Recebido" : "Pagamento"}
                     </span>
                   </td>
                   <td

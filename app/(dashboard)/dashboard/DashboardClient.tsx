@@ -101,8 +101,8 @@ export default function DashboardClient({
   const fluxoVazio = fluxo.every((p) => p.entradas === 0 && p.saidas === 0);
   const donut = [
     { name: "Materiais", value: gastosPorTipo.materiais },
-    { name: "Mão de obra", value: gastosPorTipo.maoDeObra },
-    { name: "Esporádicos", value: gastosPorTipo.esporadicos },
+    { name: "Diaristas e mão de obra", value: gastosPorTipo.maoDeObra },
+    { name: "Despesas diversas", value: gastosPorTipo.esporadicos },
   ];
   const totalGastos = donut.reduce((a, d) => a + d.value, 0);
   const totalPipeline = pipeline.reduce((a, p) => a + p.quantidade, 0);
@@ -145,19 +145,19 @@ export default function DashboardClient({
             }
             label={`De ${kpis.obrasTotal} cadastradas`}
           />
-          <Kpi d={2} icone={<IconCarteira />} valor={brl(Math.round(receita))} label="Total contratos" />
-          <Kpi d={3} icone={<IconGasto />} valor={brl(Math.round(gasto))} label="Todas as obras" />
+          <Kpi d={2} icone={<IconCarteira />} valor={brl(Math.round(receita))} label="Valor de venda total" />
+          <Kpi d={3} icone={<IconGasto />} valor={brl(Math.round(gasto))} label="Custo real de todas as obras" />
           <Kpi
             d={4}
             icone={<IconPorcentagem />}
             valor={`${Math.round(margem)}%`}
-            label={`Margem média · Conversão: ${kpis.conversao}%`}
+            label={`Lucro médio · Conversão: ${kpis.conversao}%`}
           />
         </section>
 
         {/* Orçado vs realizado e distribuição de gastos */}
         <section className={styles.grid}>
-          <Bloco d={5} titulo="Orçado vs realizado por obra" span={2}>
+          <Bloco d={5} titulo="Previsto x real por obra" span={2}>
             {obras.length === 0 ? (
               <Vazio texto="Nenhuma obra cadastrada." />
             ) : (
@@ -186,8 +186,8 @@ export default function DashboardClient({
                       cursor={{ fill: "rgba(127,127,127,0.08)" }}
                     />
                     <Legend iconType="square" wrapperStyle={{ fontSize: 13 }} />
-                    <Bar dataKey="orcado" name="Orçado" fill={COR_ORCADO} radius={[6, 6, 0, 0]} animationDuration={1200} />
-                    <Bar dataKey="realizado" name="Realizado" fill={COR_REALIZADO} radius={[6, 6, 0, 0]} animationDuration={1200} animationBegin={200} />
+                    <Bar dataKey="orcado" name="Custo previsto" fill={COR_ORCADO} radius={[6, 6, 0, 0]} animationDuration={1200} />
+                    <Bar dataKey="realizado" name="Custo real" fill={COR_REALIZADO} radius={[6, 6, 0, 0]} animationDuration={1200} animationBegin={200} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -263,8 +263,8 @@ export default function DashboardClient({
                         cursor={{ fill: "rgba(127,127,127,0.08)" }}
                       />
                       <Legend iconType="square" wrapperStyle={{ fontSize: 13 }} />
-                      <Bar dataKey="entradas" name="Entradas" fill={COR_ENTRADA} radius={[6, 6, 0, 0]} animationDuration={1200} />
-                      <Bar dataKey="saidas" name="Saídas" fill={COR_SAIDA} radius={[6, 6, 0, 0]} animationDuration={1200} animationBegin={200} />
+                      <Bar dataKey="entradas" name="Recebido" fill={COR_ENTRADA} radius={[6, 6, 0, 0]} animationDuration={1200} />
+                      <Bar dataKey="saidas" name="Pagamentos" fill={COR_SAIDA} radius={[6, 6, 0, 0]} animationDuration={1200} animationBegin={200} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -371,7 +371,7 @@ export default function DashboardClient({
         </section>
 
         <p className={`${styles.rodapeExtra} ${styles.rise}`} style={{ ["--d" as string]: 16 }}>
-          Gasto realizado = materiais utilizados + pagamentos de diárias + gastos esporádicos.
+          Custo real = materiais utilizados + diárias pagas + despesas diversas + saídas lançadas no financeiro.
         </p>
       </div>
     </div>
