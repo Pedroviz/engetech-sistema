@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword, generateToken } from "@/lib/auth";
+import { bloqueioLogin, ipDaRequisicao, limparLogin } from "@/lib/rateLimit";
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,6 +11,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Email e senha obrigatórios" },
         { status: 400 },
+      );
+    }
+
+    // Conta tentativas por IP e por e-mail (ambos precisam estar abaixo do limite)
+    const espera = await bloqueioLogin([
+      `ip:${ipDaRequisicao(request)}`,
+      `email:${String(email)}`,
+    ]);
+    if (espera) {
+      return NextResponse.json(
+        { error: `Muitas tentativas. Tente de novo em ${Math.ceil(espera / 60)} min.` },
+        { status: 429, headers: { "Retry-After": String(espera) } },
       );
     }
 
@@ -28,6 +41,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Senha incorreta" }, { status: 401 });
     }
 
+    await limparLogin(String(email));
     const token = generateToken(user.id, user.email, user.role);
     const isProduction = process.env.NODE_ENV === "production";
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import { hashPassword, generateToken } from "@/lib/auth";
 import { z } from "zod";
+import { bloqueioCadastro, ipDaRequisicao } from "@/lib/rateLimit";
 
 const prisma = new PrismaClient();
 
@@ -14,6 +15,14 @@ const cadastroSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    const espera = await bloqueioCadastro(ipDaRequisicao(request));
+    if (espera) {
+      return NextResponse.json(
+        { error: "Muitos cadastros deste endereço. Tente mais tarde." },
+        { status: 429, headers: { "Retry-After": String(espera) } },
+      );
+    }
+
     const body = await request.json();
     const result = cadastroSchema.safeParse(body);
 
