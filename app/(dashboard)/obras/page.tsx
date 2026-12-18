@@ -428,7 +428,13 @@ export default function ObrasPage() {
   }
 
   async function excluirObra(id: string) {
-    await fetch(`/api/obras/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/obras/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      // Antes o erro era ignorado e a obra parecia excluída
+      const json = await res.json().catch(() => ({}));
+      alert(json.error || "Não foi possível excluir a obra.");
+      return;
+    }
     setConfirmDelete(null);
     loadData();
   }

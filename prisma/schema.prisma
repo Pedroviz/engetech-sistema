@@ -62,6 +62,7 @@ model Obra {
   lancamentos     Lancamento[]
   materiais       Material[]
   cliente         Cliente           @relation(fields: [clienteId], references: [id])
+  orcamento       Orcamento?
   ocorrencias     Ocorrencia[]
   pagamentos      Pagamento[]
   rdos            RDO[]
@@ -98,6 +99,9 @@ model Orcamento {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   cliente     Cliente  @relation(fields: [clienteId], references: [id])
+  // Obra gerada a partir deste orçamento (preenchido na conversão)
+  obraId      String?  @unique
+  obra        Obra?    @relation(fields: [obraId], references: [id], onDelete: SetNull)
 }
 
 model Diarista {

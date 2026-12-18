@@ -54,7 +54,7 @@ export async function POST(
 
       await prisma.orcamento.update({
         where: { id },
-        data: { status: "aprovado" },
+        data: { status: "aprovado", obraId: obra.id },
       });
 
       return NextResponse.json(obra, { status: 201 });
