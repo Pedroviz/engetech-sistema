@@ -76,10 +76,39 @@ export async function DELETE(
   return withAuth(request, async (_req, tenantId) => {
     try {
       const { id } = await params;
-      const { count } = await prisma.obra.deleteMany({ where: { id, tenantId } });
-      if (count === 0) return naoEncontrado("Não encontrada");
+
+      const obra = await prisma.obra.findFirst({ where: { id, tenantId }, select: { id: true } });
+      if (!obra) return naoEncontrado("Não encontrada");
+
+      // Tudo que pertence à obra sai junto, numa única transação.
+      // Assim nenhum lançamento, gasto ou pagamento órfão continua somando nos relatórios.
+      await prisma.$transaction([
+        // Filhos de RDO primeiro
+        prisma.rDOEquipe.deleteMany({ where: { rdo: { obraId: id } } }),
+        prisma.rDOAtividade.deleteMany({ where: { rdo: { obraId: id } } }),
+        prisma.rDOFoto.deleteMany({ where: { rdo: { obraId: id } } }),
+        prisma.rDO.deleteMany({ where: { obraId: id } }),
+        // Financeiro e custos
+        prisma.pagamento.deleteMany({ where: { obraId: id } }),
+        prisma.diarista.deleteMany({ where: { obraId: id } }),
+        prisma.material.deleteMany({ where: { obraId: id } }),
+        prisma.gastoEsporadico.deleteMany({ where: { obraId: id } }),
+        prisma.lancamento.deleteMany({ where: { obraId: id } }),
+        // Cronograma e ocorrências
+        prisma.subtarefa.deleteMany({ where: { etapa: { obraId: id } } }),
+        prisma.etapa.deleteMany({ where: { obraId: id } }),
+        prisma.ocorrencia.deleteMany({ where: { obraId: id } }),
+        // Orçamento de origem volta a ser uma proposta enviada, sem obra vinculada
+        prisma.orcamento.updateMany({
+          where: { obraId: id, tenantId },
+          data: { obraId: null, status: "enviado" },
+        }),
+        prisma.obra.delete({ where: { id } }),
+      ]);
+
       return NextResponse.json({ success: true });
-    } catch {
+    } catch (error) {
+      console.error("Erro ao excluir obra:", error);
       return NextResponse.json({ error: "Erro interno" }, { status: 500 });
     }
   });
