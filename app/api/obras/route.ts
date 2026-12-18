@@ -8,8 +8,13 @@ import { calcularRealizado } from "@/lib/financeiro/realizado";
 export async function GET(request: NextRequest) {
   return withAuth(request, async (_, tenantId) => {
     try {
+      // Por padrão, só obras ativas. ?arquivadas=1 mostra só as arquivadas.
+      const mostrarArquivadas = request.nextUrl.searchParams.get("arquivadas") === "1";
       const obras = await prisma.obra.findMany({
-        where: { tenantId },
+        where: {
+          tenantId,
+          arquivadaEm: mostrarArquivadas ? { not: null } : null,
+        },
         include: {
           cliente: true,
           // Incluir totais reais para calcular gastos dinamicamente

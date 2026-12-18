@@ -78,7 +78,7 @@ export async function getDashboardData(tenantId: string): Promise<DashboardData>
 
   // Sem take: todas as obras do tenant entram nos KPIs
   const obras = await prisma.obra.findMany({
-    where: { tenantId },
+    where: { tenantId, arquivadaEm: null },
     select: {
       id: true,
       centroCusto: true,

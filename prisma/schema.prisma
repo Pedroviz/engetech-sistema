@@ -54,6 +54,8 @@ model Obra {
   updatedAt       DateTime          @updatedAt
   endereco        String?
   portalAtivo     Boolean           @default(false)
+  // Obra arquivada: sai das listas e dos indicadores, mas o histórico é mantido
+  arquivadaEm     DateTime?
   portalTitulo    String?
   portalToken     String?           @unique
   diaristas       Diarista[]
