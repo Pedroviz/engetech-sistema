@@ -779,7 +779,27 @@ export default function ObrasPage() {
 
       {/* Tabela */}
       <div style={S.card}>
-        <h3 style={S.cardTitle}>Todas as Obras</h3>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+          <h3 style={{ ...S.cardTitle, marginBottom: 0 }}>
+            {mostrarArquivadas ? "Obras arquivadas" : "Todas as Obras"}
+          </h3>
+          <button
+            onClick={() => trocarVisualizacao(!mostrarArquivadas)}
+            style={{
+              background: "var(--bg-muted)",
+              color: "var(--text-primary)",
+              border: "none",
+              borderRadius: "6px",
+              padding: "6px 12px",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+              fontFamily: "inherit",
+            }}
+          >
+            {mostrarArquivadas ? "← Ver obras ativas" : "Mostrar arquivadas"}
+          </button>
+        </div>
         {obras.length === 0 ? (
           <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>
             Nenhuma obra registada.
