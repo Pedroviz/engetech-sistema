@@ -14,6 +14,7 @@ interface Cliente {
 
 interface Obra {
   id: string;
+  arquivadaEm?: string | null;
   centroCusto: string;
   tipo: string;
   status: string;
@@ -303,6 +304,7 @@ export default function ObrasPage() {
   const [saving, setSaving] = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [mostrarArquivadas, setMostrarArquivadas] = useState(false);
   const [gerandoPDF, setGerandoPDF] = useState<string | null>(null);
 
   // Estado para o Modal do Portal
@@ -324,9 +326,9 @@ export default function ObrasPage() {
     orcamentoMO: "",
   });
 
-  async function fetchObrasEClientes() {
+  async function fetchObrasEClientes(arquivadas = false) {
     const [obrasRes, clientesRes] = await Promise.all([
-      fetch("/api/obras"),
+      fetch(`/api/obras${arquivadas ? "?arquivadas=1" : ""}`),
       fetch("/api/clientes"),
     ]);
     const oData = await obrasRes.json();
@@ -337,9 +339,9 @@ export default function ObrasPage() {
     };
   }
 
-  async function loadData() {
+  async function loadData(arquivadas = mostrarArquivadas) {
     const { obras: obrasData, clientes: clientesData } =
-      await fetchObrasEClientes();
+      await fetchObrasEClientes(arquivadas);
     setObras(obrasData);
     setClientes(clientesData);
     setLoading(false);
@@ -427,6 +429,20 @@ export default function ObrasPage() {
     loadData();
   }
 
+  async function alternarArquivo(obra: Obra) {
+    await fetch(`/api/obras/${obra.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ arquivada: !obra.arquivadaEm }),
+    });
+    loadData();
+  }
+
+  function trocarVisualizacao(arquivadas: boolean) {
+    setMostrarArquivadas(arquivadas);
+    loadData(arquivadas);
+  }
+
   async function excluirObra(id: string) {
     const res = await fetch(`/api/obras/${id}`, { method: "DELETE" });
     if (!res.ok) {
@@ -494,6 +510,9 @@ export default function ObrasPage() {
               }}
             >
               Excluir obra?
+              <span style={{ display: "block", fontSize: "12px", fontWeight: 400, marginTop: "6px", color: "var(--text-secondary)" }}>
+                Isso apaga a obra e todos os dados dela. Para obras reais, prefira arquivar.
+              </span>
             </h3>
             <p
               style={{
@@ -760,7 +779,27 @@ export default function ObrasPage() {
 
       {/* Tabela */}
       <div style={S.card}>
-        <h3 style={S.cardTitle}>Todas as Obras</h3>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+          <h3 style={{ ...S.cardTitle, marginBottom: 0 }}>
+            {mostrarArquivadas ? "Obras arquivadas" : "Todas as Obras"}
+          </h3>
+          <button
+            onClick={() => trocarVisualizacao(!mostrarArquivadas)}
+            style={{
+              background: "var(--bg-muted)",
+              color: "var(--text-primary)",
+              border: "none",
+              borderRadius: "6px",
+              padding: "6px 12px",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+              fontFamily: "inherit",
+            }}
+          >
+            {mostrarArquivadas ? "← Ver obras ativas" : "Mostrar arquivadas"}
+          </button>
+        </div>
         {obras.length === 0 ? (
           <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>
             Nenhuma obra registada.
@@ -931,7 +970,26 @@ export default function ObrasPage() {
                           {gerandoPDF === obra.id ? "⏳" : "📄 PDF"}
                         </button>
                         <button
+                          onClick={() => alternarArquivo(obra)}
+                          title={obra.arquivadaEm ? "Voltar para as obras ativas" : "Tirar das listas e dos indicadores, sem apagar"}
+                          style={{
+                            background: "var(--bg-muted)",
+                            color: "var(--text-primary)",
+                            border: "none",
+                            borderRadius: "6px",
+                            padding: "4px 9px",
+                            fontSize: "11px",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                            fontFamily: "inherit",
+                            marginRight: "6px",
+                          }}
+                        >
+                          {obra.arquivadaEm ? "↩ Restaurar" : "📦 Arquivar"}
+                        </button>
+                        <button
                           onClick={() => setConfirmDelete(obra.id)}
+                          title="Apaga a obra e todos os dados dela. Use só para testes ou erros."
                           style={{
                             background: "#FCEBEB",
                             color: "#791F1F",

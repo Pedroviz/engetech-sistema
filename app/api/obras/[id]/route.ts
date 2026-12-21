@@ -53,6 +53,9 @@ export async function PUT(
           gastoEsporadico:
             data.gastoEsporadico !== undefined ? Number(data.gastoEsporadico) : undefined,
           clienteId: data.clienteId || undefined,
+          ...(data.arquivada !== undefined
+            ? { arquivadaEm: data.arquivada ? new Date() : null }
+            : {}),
           inicio: data.inicio ? new Date(data.inicio) : undefined,
         },
       });
